@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patrones de Mano Derecha para Bajo</title>
+
+  <style>
+    :root{
+      --brand:#007BFF; --ink:#333; --muted:#555; --bg:#f2f2f2; --card:#fff;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Roboto', Arial, sans-serif; margin:0; padding:0; background:var(--bg); color:var(--ink);}
+    .logo{position:absolute; top:20px; left:20px; max-width:120px; height:auto; border-radius:10px; box-shadow:0 0 5px rgba(0,0,0,.2)}
+    .container{max-width:1000px; margin:0 auto; padding:24px; background:var(--card); box-shadow:0 0 10px rgba(0,0,0,.1); border-radius:12px}
+    h1{font-size:28px; margin:8px 0 0}
+    h2{font-size:22px; margin:24px 0 8px}
+    p{font-size:16px; color:var(--muted); line-height:1.6}
+
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .pill{background:#eef5ff; color:#0c3b80; padding:6px 10px; border-radius:999px; font-size:13px}
+
+    /* Botones */
+    .btn{background:var(--brand); color:#fff; border:none; padding:12px 18px; font-size:16px; border-radius:8px; cursor:pointer}
+    .btn:hover{background:#0056b3}
+    .btn.secondary{background:#e9eef8; color:#0c3b80}
+    .btn.secondary:hover{background:#dfe8fb}
+    .btn.ghost{background:transparent; color:var(--brand); border:1px solid var(--brand)}
+
+    /* Controles */
+    .controls{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin-top:10px}
+    .control{border:1px solid #e6e6e6; border-radius:10px; padding:12px}
+    .control label{display:block; font-size:13px; color:#222; margin-bottom:6px; font-weight:600}
+    .control input[type=range]{width:100%}
+
+    /* Sección patrón actual */
+    #pattern-display{font-size:36px; font-weight:800; letter-spacing:.15em; margin:16px 0; color:var(--brand); text-align:center}
+    .pattern-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+
+    /* Tabla */
+    table{width:100%; border-collapse:collapse; margin-top:12px}
+    th, td{border:1px solid #ddd; padding:8px; text-align:center}
+    th{background:#f7f7f7}
+
+    /* Metronomo */
+    .metro{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .metro input[type=number]{width:90px; padding:8px; border:1px solid #ddd; border-radius:8px}
+    .metro small{color:var(--muted)}
+
+    /* Favoritos */
+    .favorites{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px}
+    .chip{border:1px solid #e6e6e6; padding:8px 10px; border-radius:10px; text-align:center; font-weight:700}
+
+    .explanation ul{list-style:none; padding:0}
+    .explanation li{margin-bottom:10px}
+    .explanation span{font-weight:700; color:var(--brand)}
+    .copyright{font-size:14px; color:#888; margin-top:20px; text-align:center}
+  </style>
+</head>
+<body>
+
+  <!-- Logo -->
+  <img src="https://static.wixstatic.com/media/85afce_3adb3865c88a492b93a8bf2dc69049c3~mv2.png" alt="Logo" class="logo" />
+
+  <div class="container">
+    <div class="row" style="justify-content:space-between; align-items:flex-start">
+      <div>
+        <h1>Patrones de Mano Derecha para Bajo 🎸 (eléctrico / acústico)</h1>
+        <p>Elige un nivel y practica alternancia, control y groove. También puedes generar patrones a tu medida y usar el metrónomo integrado.</p>
+        <div class="row">
+          <span class="pill">Sugerencia: practica primero en <strong>una sola cuerda</strong> y luego cruza cuerdas.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones por nivel (curados) -->
+    <div style="margin-top:14px; text-align:center">
+      <button class="btn" onclick="showPatterns(1)">🎵 1 dedo (control)</button>
+      <button class="btn" onclick="showPatterns(2)">🎵 2 dedos (IM clásico)</button>
+      <button class="btn" onclick="showPatterns(3)">🎵 3 dedos (IMA)
+      </button>
+      <button class="btn" onclick="showPatterns(4)">🎵 4 dedos (PIMA opcional)</button>
+    </div>
+
+    <!-- Controles del generador -->
+    <h2>Generador de patrones personalizados 🔀</h2>
+    <div class="controls">
+      <div class="control">
+        <label>Dedos activos</label>
+        <div class="row">
+          <button class="btn secondary" onclick="setActiveFingers(['I'])">I</button>
+          <button class="btn secondary" onclick="setActiveFingers(['I','M'])">IM</button>
+          <button class="btn secondary" onclick="setActiveFingers(['I','M','A'])">IMA</button>
+          <button class="btn secondary" onclick="setActiveFingers(['P','I','M','A'])">PIMA</button>
+        </div>
+        <small>En bajo, lo más común es <strong>IM</strong>. Añade <strong>A</strong> si trabajas tres dedos (metal/latin). <strong>P</strong> puede usarse para slap o apoyo.</small>
+      </div>
+      <div class="control">
+        <label>Longitud del patrón: <span id="lenLabel">4</span> golpes</label>
+        <input id="lenRange" type="range" min="1" max="8" value="4" oninput="document.getElementById('lenLabel').textContent=this.value" />
+        <div class="row" style="margin-top:8px">
+          <label><input id="allowRepeat" type="checkbox" checked /> Permitir repetición (p. ej. IMIM)</label>
+        </div>
+      </div>
+      <div class="control">
+        <label>Metrónomo</label>
+        <div class="metro">
+          <input id="bpm" type="number" value="80" min="30" max="240" />
+          <input id="accent" type="number" value="4" min="1" max="16" />
+          <button class="btn" id="metroBtn" onclick="toggleMetro()">▶️ Iniciar</button>
+        </div>
+        <small>Primero acento cada <span id="accentLabel">4</span> golpes. Cambia para 3/4, 5/4, 7/8, etc.</small>
+      </div>
+      <div class="control">
+        <label>Generar / Acciones</label>
+        <div class="row">
+          <button class="btn" onclick="generatePattern()">Generar patrón</button>
+          <button class="btn ghost" onclick="copyCurrent()">Copiar</button>
+          <button class="btn ghost" onclick="saveFavorite()">⭐ Guardar</button>
+          <button class="btn ghost" onclick="printPage()">🖨️ Imprimir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patrón actual -->
+    <div id="pattern-display">I M I M</div>
+
+    <!-- Favoritos -->
+    <div id="favWrap" style="display:none">
+      <h2>Favoritos ⭐</h2>
+      <div id="favorites" class="favorites"></div>
+    </div>
+
+    <!-- Tabla de patrones -->
+    <div id="patterns-table"></div>
+
+    <!-- Explicación -->
+    <div class="explanation">
+      <h2>¿Qué significan P, I, M y A en bajo? 🤔</h2>
+      <ul>
+        <li><span>P</span> — <strong>Pulgar:</strong> útil para <em>slap</em>, apagados y apoyo en cuerdas graves (E/A).</li>
+        <li><span>I</span> — <strong>Índice:</strong> dedo principal para alternancia.</li>
+        <li><span>M</span> — <strong>Medio:</strong> alterna con I para consistencia y velocidad.</li>
+        <li><span>A</span> — <strong>Anular:</strong> opcional para técnica de tres dedos (útil en tempos rápidos o sextillos).</li>
+      </ul>
+
+      <h2>Por qué practicar estos patrones 🎯</h2>
+      <ul>
+        <li>✅ Alternancia sólida I–M y control del ataque.</li>
+        <li>✅ Consistencia de tono/volumen y limpieza al cruzar cuerdas.</li>
+        <li>✅ Preparación para grooves con <em>ghost notes</em>, síncopas y acentos irregulares.</li>
+      </ul>
+
+      <h2>Consejos rápidos 📝</h2>
+      <ul>
+        <li>🎵 Empieza en una cuerda (p. ej. A) y sube/baja cuerdas sin perder alternancia.</li>
+        <li>🧘 Mano relajada; golpe corto y rebote controlado.</li>
+        <li>🔁 Repite patrones 1–2 minutos cada uno; sube 5 BPM cuando esté limpio.</li>
+        <li>🎶 Acentúa cada 3, 5 o 7 para salir del 4/4 y fortalecer independencia.</li>
+      </ul>
+    </div>
+
+    <p class="copyright">© 2025 Musicala. Todos los derechos de uso son propiedad de Musicala.</p>
+  </div>
+
+  <script>
+    // === Estado ===
+    const ALL_FINGERS = ['P','I','M','A'];
+    let activeFingers = ['I','M'];
+
+    // === Utilidades ===
+    const $ = s => document.querySelector(s);
+
+    function setActiveFingers(arr){
+      activeFingers = [...arr];
+      // Hint visual: mostrar en pantalla
+      const preview = (arr.length?arr:ALL_FINGERS).join(' ');
+      const len = parseInt($('#lenRange').value, 10) || 4;
+      $('#pattern-display').textContent = buildRandomPattern(len, $('#allowRepeat').checked, activeFingers).join(' ');
+    }
+
+    function buildRandomPattern(length, allowRepeat, fingers){
+      const set = (fingers && fingers.length)? fingers : ALL_FINGERS;
+      if(!allowRepeat && length > set.length){
+        length = set.length; // no repetir => limitamos
+      }
+      const pattern = [];
+      let pool = [...set];
+      for(let i=0;i<length;i++){
+        const pick = pool[Math.floor(Math.random()*pool.length)];
+        pattern.push(pick);
+        if(!allowRepeat){
+          pool = pool.filter(x => x!==pick);
+        }
+      }
+      return pattern;
+    }
+
+    function generatePattern(){
+      const len = parseInt($('#lenRange').value, 10) || 4;
+      const allow = $('#allowRepeat').checked;
+      const pat = buildRandomPattern(len, allow, activeFingers).join(' ');
+      $('#pattern-display').textContent = pat;
+    }
+
+    function copyCurrent(){
+      const t = $('#pattern-display').textContent.trim();
+      navigator.clipboard.writeText(t);
+      alert('Patrón copiado: '+t);
+    }
+
+    function saveFavorite(){
+      const t = $('#pattern-display').textContent.trim();
+      if(!t) return;
+      const list = JSON.parse(localStorage.getItem('bassFavs')||'[]');
+      if(!list.includes(t)) list.push(t);
+      localStorage.setItem('bassFavs', JSON.stringify(list));
+      renderFavs();
+    }
+
+    function renderFavs(){
+      const list = JSON.parse(localStorage.getItem('bassFavs')||'[]');
+      const wrap = $('#favWrap');
+      const box = $('#favorites');
+      if(list.length===0){wrap.style.display='none'; return}
+      wrap.style.display='block';
+      box.innerHTML = list.map(p => `<div class="chip">${p}</div>`).join('');
+    }
+
+    function printPage(){ window.print(); }
+
+    // === Patrones curados por nivel ===
+    const curated = {
+      1: [ ['I'], ['M'], ['I','I'], ['M','M'], ['I','I','I','I'], ['M','M','M','M'] ],
+      2: [
+        ['I','M'], ['M','I'],
+        ['I','M','I','M'], ['M','I','M','I'],
+        ['I','I','M','M'], ['M','M','I','I'],
+        ['I','M','M','I'], ['M','I','I','M']
+      ],
+      3: [
+        ['I','M','A'], ['I','A','M'], ['M','I','A'], ['M','A','I'], ['A','I','M'], ['A','M','I'],
+        ['I','M','I'], ['M','I','M'], ['I','A','I'], ['M','A','M']
+      ],
+      4: [
+        ['P','I','M','A'], ['I','M','A','I'], ['M','I','A','M'], ['I','M','I','M'], ['M','I','M','I'],
+        ['P','I','P','I'], ['P','M','P','M']
+      ]
+    };
+
+    function showPatterns(level){
+      const table = $('#patterns-table');
+      const title = `Patrones de ${level} dedo${level>1?'s':''}`;
+      const rows = (curated[level]||[]).map((p,idx)=>`<tr><td>${idx+1}</td><td>${p.join(' ')}</td></tr>`).join('');
+      table.innerHTML = `
+        <h2>${title}</h2>
+        <table>
+          <tr><th>#</th><th>Patrón</th></tr>
+          ${rows}
+        </table>
+      `;
+    }
+
+    // === Metrónomo sencillo (Web Audio API) ===
+    let ctx=null, nextTime=0, metroRunning=false, metroTimer=null;
+
+    function scheduleClick(time, accent=false){
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = accent ? 1200 : 900; // acento un poco más agudo
+      gain.gain.value = 0.0001;
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(time);
+      // pequeño click
+      gain.gain.setValueAtTime(0.6, time);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+      osc.stop(time + 0.06);
+    }
+
+    function metroTick(){
+      const bpm = parseInt($('#bpm').value,10)||80;
+      const accentEvery = parseInt($('#accent').value,10)||4;
+      $('#accentLabel').textContent = accentEvery;
+      const spb = 60 / bpm;
+      while(nextTime < ctx.currentTime + 0.1){
+        const count = Math.round((nextTime - startTime)/spb) + 1;
+        const isAccent = (count % accentEvery) === 1; // acento en 1
+        scheduleClick(nextTime, isAccent);
+        nextTime += spb;
+      }
+    }
+
+    let startTime = 0;
+    function startMetro(){
+      if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const bpm = parseInt($('#bpm').value,10)||80;
+      const spb = 60 / bpm;
+      startTime = ctx.currentTime + 0.05;
+      nextTime = startTime;
+      metroRunning = true;
+      metroTimer = setInterval(metroTick, 25);
+      $('#metroBtn').textContent = '⏸️ Pausar';
+    }
+
+    function stopMetro(){
+      metroRunning=false;
+      clearInterval(metroTimer); metroTimer=null;
+      $('#metroBtn').textContent = '▶️ Iniciar';
+    }
+
+    function toggleMetro(){ metroRunning ? stopMetro() : startMetro(); }
+
+    // Init
+    window.addEventListener('load', () => {
+      generatePattern();
+      renderFavs();
+      showPatterns(2); // empezar con IM
+    });
+  </script>
+</body>
+</html>
